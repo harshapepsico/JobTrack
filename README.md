@@ -1,44 +1,58 @@
-JobTrack
+# JobTrack
 
-A simple and minimalistic web application to track your job applications in one place.
+A simple, minimalistic web app to track your job applications in one place.
 
-JobTrack helps you keep track of the companies you've applied to, the roles you're pursuing, application dates, and the current status of each application.
+Keep tabs on the companies you've applied to, the roles you're pursuing, application dates, and the current status of each application.
 
-Features
+## Features
 
-Dashboard: View your job application overview in one place.
+- **Dashboard** – your job search overview at a glance
+- **Total Applications** – how many applications you're tracking
+- **Recent Applications** – your latest applications in a clean table
+- **Application Status** – Applied, Screening, Interview or Rejected
+- **Per-user data** – every application belongs to a user (SQLite-backed)
+- **Add Application** – modal form *(coming soon)*
 
-Total Applications: Quickly see the total number of applications tracked.
+## Tech Stack
 
-Recent Applications: View your latest applications in an organized table.
+| Layer    | Technology                                          |
+| -------- | --------------------------------------------------- |
+| Backend  | Flask, Jinja2 templates                             |
+| Database | SQLite (standard library `sqlite3`, no ORM)         |
+| Frontend | Vanilla CSS/JS, Lucide icons (CDN)                  |
+| Fonts    | Inter, Newsreader                                   |
 
-Add Application: Add a new job application through a simple modal form.
+## Project Structure
 
-Application Status: Track the progress of each application.
+```
+JobTracking/
+├── app.py                  # Flask app and dashboard route
+├── database/
+│   └── db.py               # Connection, schema, seed data, queries
+├── templates/
+│   ├── base.html           # Shared layout (brand, profile avatar)
+│   └── dashboard.html      # Total applications and recent table
+└── static/
+    ├── css/
+    │   ├── base.css        # Design tokens and layout
+    │   └── dashboard.css   # Table and status badges
+    └── js/app.js           # Initializes Lucide icons
+```
 
-Tech Stack
+## Database
 
-Flask with server-rendered Jinja2 templates, vanilla CSS/JS, and Lucide icons (CDN). Fonts: Inter and Newsreader.
+`jobtrack.db` is created and seeded automatically on first run.
 
-Project Structure
+- **users** – `id`, `name`, `email` (unique), `password_hash`, `created_at`
+- **applications** – `id`, `user_id`, `company`, `role`, `applied_date`, `status`, `created_at`
 
-app.py: Flask app and dashboard route (reads from SQLite).
+A demo user (`demo@jobtrack.com`) is seeded with sample applications until login is added.
 
-database/db.py: SQLite connection, schema creation, seed data and queries. The database file `jobtrack.db` is created automatically on first run.
+## Getting Started
 
-templates/base.html: Shared layout with header (brand and profile avatar).
-
-templates/dashboard.html: Landing page with total applications and recent applications table.
-
-static/css/base.css, static/css/dashboard.css: Design tokens, layout, table and status badges (Applied, Interview, Rejected, Screening).
-
-static/js/app.js: Initializes Lucide icons.
-
-Running Locally
-
+```bash
 pip install flask
 python app.py
+```
 
-Then open http://127.0.0.1:5000/.
-
-Note: The Add Application modal is not implemented yet.
+Then open <http://127.0.0.1:5000/>.
