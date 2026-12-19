@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard · JobTrack{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="page-intro">
+  <h1>Dashboard</h1>
+  <p>Keep track of your job applications in one place.</p>
+</section>
+
+<section class="card stat">
+  <span class="stat__label">Total Applications</span>
+  <span class="stat__value">{{ total }}</span>
+</section>
+
+<section class="recent">
+  <div class="section-heading">
+    <h2>Recent Applications</h2>
+    <a class="link" href="#">View all</a>
+  </div>
+
+  <div class="card table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Company</th>
+          <th>Job Role</th>
+          <th>Applied Date</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr>
+          <td class="table__company">{{ app.company }}</td>
+          <td>{{ app.role }}</td>
+          <td class="table__muted">{{ app.date }}</td>
+          <td><span class="badge badge--{{ app.status | lower }}">{{ app.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

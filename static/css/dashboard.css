@@ -1,0 +1,103 @@
+main.container {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  padding-top: 52px;
+  padding-bottom: 56px;
+}
+
+.page-intro { display: flex; flex-direction: column; gap: 8px; }
+
+.page-intro h1 {
+  font-family: var(--font-serif);
+  font-size: 44px;
+  font-weight: 500;
+  line-height: 48px;
+  letter-spacing: -1.15px;
+}
+
+.page-intro p { font-size: 15px; line-height: 24px; color: var(--text-secondary); }
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 22px 28px;
+}
+
+.stat__label { font-weight: 500; color: #46546a; }
+
+.stat__value {
+  font-family: var(--font-serif);
+  font-size: 64px;
+  font-weight: 500;
+  line-height: 64px;
+  letter-spacing: -1.9px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+.section-heading h2 {
+  font-family: var(--font-serif);
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 30px;
+  letter-spacing: -0.38px;
+}
+
+.link { font-weight: 600; color: var(--primary); }
+.link:hover { text-decoration: underline; }
+
+.table-wrap { overflow-x: auto; }
+
+.table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table th {
+  padding: 12px 24px;
+  background: var(--surface-muted);
+  border-bottom: 1px solid var(--divider);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #4d5b71;
+}
+
+.table td {
+  padding: 16px 24px;
+  color: #344158;
+  border-bottom: 1px solid var(--divider);
+}
+
+.table tbody tr:last-child td { border-bottom: 0; }
+.table tbody tr:hover { background: var(--surface-muted); }
+
+.table__company { font-weight: 600; color: #182235; }
+.table__muted { color: var(--text-secondary); }
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.badge--applied   { background: #eaf2ff; color: #2453a3; }
+.badge--interview { background: #f1ebfd; color: #66469e; }
+.badge--rejected  { background: #fceeee; color: #963c48; }
+.badge--screening { background: #fff4dc; color: #805411; }
+
+@media (max-width: 640px) {
+  .page-intro h1 { font-size: 36px; }
+}
