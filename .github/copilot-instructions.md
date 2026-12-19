@@ -30,4 +30,5 @@ Schema: `users(id, name, email UNIQUE, password_hash, created_at)` and `applicat
 - `init_db()`/`seed_db()` must stay idempotent (`CREATE TABLE IF NOT EXISTS`, seed only when no users exist).
 - Use CSS variables from `base.css`; do not hardcode hex values in new CSS. Status badges use `badge--<status lowercased>` classes.
 - Icons: Lucide via `<i data-lucide="name">`. UI design guidance (palette, spacing, radii, tables, forms) is in `.github/skills/jobtrack-ui-designer/SKILL.md`; no frontend frameworks (React/Tailwind/Bootstrap).
-- Auth is not implemented yet: the dashboard currently shows the seeded demo user (`demo@jobtrack.com`, `DEMO_EMAIL` in `db.py`) via `get_user_by_email`. Registration (step 02) is being specced next, followed by login/logout.
+- Auth is in progress: `GET/POST /register` (step 02) validates input, calls `create_user`, and stores `session["user_id"]` (secret key from `SECRET_KEY` env var). The dashboard still shows the seeded demo user (`demo@jobtrack.com`, `DEMO_EMAIL` in `db.py`) until login/logout is added.
+- Error colours live in `base.css` as `--error` / `--error-bg`; form styles are in `static/css/auth.css`.
