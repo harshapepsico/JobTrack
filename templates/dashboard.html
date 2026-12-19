@@ -8,7 +8,7 @@
 
 {% block content %}
 <section class="page-intro">
-  <h1>Dashboard</h1>
+  <h1>{% if current_user %}Hi, {{ current_user.name }}{% else %}Dashboard{% endif %}</h1>
   <p>Keep track of your job applications in one place.</p>
 </section>
 

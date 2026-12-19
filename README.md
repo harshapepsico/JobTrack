@@ -11,6 +11,7 @@ Keep tabs on the companies you've applied to, the roles you're pursuing, applica
 - **Recent Applications** – your latest applications in a clean table
 - **Application Status** – Applied, Screening, Interview or Rejected
 - **Per-user data** – every application belongs to a user (SQLite-backed)
+- **Registration** – create an account at `/register` (hashed passwords, session login)
 - **Add Application** – modal form *(coming soon)*
 
 ## Tech Stack
@@ -26,16 +27,18 @@ Keep tabs on the companies you've applied to, the roles you're pursuing, applica
 
 ```
 JobTracking/
-├── app.py                  # Flask app and dashboard route
+├── app.py                  # Flask app, dashboard and registration routes
 ├── database/
 │   └── db.py               # Connection, schema, seed data, queries
 ├── templates/
 │   ├── base.html           # Shared layout (brand, profile avatar)
-│   └── dashboard.html      # Total applications and recent table
+│   ├── dashboard.html      # Total applications and recent table
+│   └── register.html       # Registration form
 └── static/
     ├── css/
     │   ├── base.css        # Design tokens and layout
-    │   └── dashboard.css   # Table and status badges
+    │   ├── dashboard.css   # Table and status badges
+    │   └── auth.css        # Auth form styles
     └── js/app.js           # Initializes Lucide icons
 ```
 

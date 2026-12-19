@@ -82,6 +82,23 @@ def get_user_by_email(email):
         ).fetchone()
 
 
+def get_user_by_id(user_id):
+    with closing(get_db()) as conn:
+        return conn.execute(
+            "SELECT id, name, email FROM users WHERE id = ?", (user_id,)
+        ).fetchone()
+
+
+def create_user(name, email, password):
+    with closing(get_db()) as conn:
+        cursor = conn.execute(
+            "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
+            (name, email, generate_password_hash(password)),
+        )
+        conn.commit()
+        return cursor.lastrowid
+
+
 def get_total_applications(user_id):
     with closing(get_db()) as conn:
         return conn.execute(

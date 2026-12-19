@@ -17,7 +17,29 @@
         <span class="brand__mark"><i data-lucide="briefcase-business"></i></span>
         <span class="brand__name">JobTrack</span>
       </a>
-      <button class="avatar" type="button" aria-label="Profile"><i data-lucide="user"></i></button>
+      <div class="profile">
+        <button class="avatar" type="button" aria-label="Profile" aria-haspopup="true"
+                aria-expanded="false" aria-controls="profile-menu" data-profile-toggle>
+          <i data-lucide="user"></i>
+        </button>
+        <div class="menu" id="profile-menu" role="menu" hidden>
+          {% if current_user %}
+          <div class="menu__user">
+            <span class="menu__name">{{ current_user.name }}</span>
+            <span class="menu__email">{{ current_user.email }}</span>
+          </div>
+          <form method="post" action="{{ url_for('logout') }}">
+            <button class="menu__item" type="submit" role="menuitem">
+              <i data-lucide="log-out"></i><span>Sign out</span>
+            </button>
+          </form>
+          {% else %}
+          <a class="menu__item" href="{{ url_for('register') }}" role="menuitem">
+            <i data-lucide="user-plus"></i><span>Create account</span>
+          </a>
+          {% endif %}
+        </div>
+      </div>
     </div>
   </header>
 

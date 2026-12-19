@@ -14,6 +14,7 @@ main.container {
   font-weight: 500;
   line-height: 48px;
   letter-spacing: -1.15px;
+  overflow-wrap: anywhere;
 }
 
 .page-intro p { font-size: 15px; line-height: 24px; color: var(--text-secondary); }
