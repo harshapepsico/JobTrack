@@ -22,7 +22,9 @@ Flask with server-rendered Jinja2 templates, vanilla CSS/JS, and Lucide icons (C
 
 Project Structure
 
-app.py: Flask app and dashboard route (currently uses placeholder data).
+app.py: Flask app and dashboard route (reads from SQLite).
+
+database/db.py: SQLite connection, schema creation, seed data and queries. The database file `jobtrack.db` is created automatically on first run.
 
 templates/base.html: Shared layout with header (brand and profile avatar).
 
@@ -39,4 +41,4 @@ python app.py
 
 Then open http://127.0.0.1:5000/.
 
-Note: The Add Application modal and database integration are not implemented yet.
+Note: The Add Application modal is not implemented yet.
