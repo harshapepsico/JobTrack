@@ -6,7 +6,9 @@ from flask import Flask, redirect, render_template, request, session, url_for
 
 from database.db import (
     DEMO_EMAIL,
+    authenticate_user,
     create_user,
+    get_all_applications,
     get_recent_applications,
     get_total_applications,
     get_user_by_email,
@@ -32,23 +34,40 @@ def format_date(iso_date):
     return datetime.strptime(iso_date, "%Y-%m-%d").strftime("%d %b %Y")
 
 
-@app.route("/")
-def dashboard():
-    # Logged-in users see their own data; visitors fall back to the seeded demo user.
-    user_id = session.get("user_id") or get_user_by_email(DEMO_EMAIL)["id"]
-    applications = [
+def shape_applications(rows):
+    return [
         {
             "company": row["company"],
             "role": row["role"],
             "date": format_date(row["applied_date"]),
             "status": row["status"],
         }
-        for row in get_recent_applications(user_id)
+        for row in rows
     ]
+
+
+def effective_user_id():
+    # Logged-in users see their own data; visitors fall back to the seeded demo user.
+    return session.get("user_id") or get_user_by_email(DEMO_EMAIL)["id"]
+
+
+@app.route("/")
+def dashboard():
+    user_id = effective_user_id()
     return render_template(
         "dashboard.html",
         total=get_total_applications(user_id),
-        applications=applications,
+        applications=shape_applications(get_recent_applications(user_id)),
+    )
+
+
+@app.route("/applications")
+def applications():
+    user_id = effective_user_id()
+    return render_template(
+        "applications.html",
+        total=get_total_applications(user_id),
+        applications=shape_applications(get_all_applications(user_id)),
     )
 
 
@@ -95,10 +114,37 @@ def register():
     return redirect(url_for("dashboard"))
 
 
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if session.get("user_id"):
+        return redirect(url_for("dashboard"))
+
+    if request.method == "GET":
+        return render_template("login.html", email="", error=None)
+
+    email = request.form.get("email", "").strip().lower()
+    password = request.form.get("password", "")
+
+    if not email or not password:
+        return render_template(
+            "login.html", email=email, error="Email and password are required."
+        ), 400
+
+    user = authenticate_user(email, password)
+    if user is None:
+        return render_template(
+            "login.html", email=email, error="Invalid email or password."
+        ), 401
+
+    session.clear()
+    session["user_id"] = user["id"]
+    return redirect(url_for("dashboard"))
+
+
 @app.route("/logout", methods=["POST"])
 def logout():
     session.clear()
-    return redirect(url_for("register"))
+    return redirect(url_for("login"))
 
 
 if __name__ == "__main__":

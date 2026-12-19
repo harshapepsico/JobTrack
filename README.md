@@ -12,6 +12,7 @@ Keep tabs on the companies you've applied to, the roles you're pursuing, applica
 - **Application Status** – Applied, Screening, Interview or Rejected
 - **Per-user data** – every application belongs to a user (SQLite-backed)
 - **Registration** – create an account at `/register` (hashed passwords, session login)
+- **Login / Logout** – sign in at `/login`; sign out via the profile menu (`POST /logout`)
 - **Add Application** – modal form *(coming soon)*
 
 ## Tech Stack
@@ -33,6 +34,7 @@ JobTracking/
 ├── templates/
 │   ├── base.html           # Shared layout (brand, profile avatar)
 │   ├── dashboard.html      # Total applications and recent table
+│   ├── login.html          # Sign-in form
 │   └── register.html       # Registration form
 └── static/
     ├── css/

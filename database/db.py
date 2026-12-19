@@ -2,7 +2,7 @@ import os
 import sqlite3
 from contextlib import closing
 
-from werkzeug.security import generate_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
 DEMO_NAME = "Demo User"
 DEMO_EMAIL = "demo@jobtrack.com"
@@ -89,6 +89,17 @@ def get_user_by_id(user_id):
         ).fetchone()
 
 
+def authenticate_user(email, password):
+    with closing(get_db()) as conn:
+        row = conn.execute(
+            "SELECT id, name, email, password_hash FROM users WHERE email = ?",
+            (email,),
+        ).fetchone()
+    if row is None or not check_password_hash(row["password_hash"], password):
+        return None
+    return {"id": row["id"], "name": row["name"], "email": row["email"]}
+
+
 def create_user(name, email, password):
     with closing(get_db()) as conn:
         cursor = conn.execute(
@@ -112,4 +123,13 @@ def get_recent_applications(user_id, limit=5):
             "SELECT id, company, role, applied_date, status FROM applications "
             "WHERE user_id = ? ORDER BY applied_date DESC, id DESC LIMIT ?",
             (user_id, limit),
+        ).fetchall()
+
+
+def get_all_applications(user_id):
+    with closing(get_db()) as conn:
+        return conn.execute(
+            "SELECT id, company, role, applied_date, status FROM applications "
+            "WHERE user_id = ? ORDER BY applied_date DESC, id DESC",
+            (user_id,),
         ).fetchall()

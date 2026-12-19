@@ -67,6 +67,11 @@
   color: var(--text-secondary);
 }
 
+.auth__footer a {
+  color: var(--primary);
+  font-weight: 500;
+}
+
 @media (max-width: 640px) {
   .auth { margin: 24px auto; padding: 24px 16px; }
 }
