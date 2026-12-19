@@ -34,6 +34,9 @@
             </button>
           </form>
           {% else %}
+          <a class="menu__item" href="{{ url_for('login') }}" role="menuitem">
+            <i data-lucide="log-in"></i><span>Sign in</span>
+          </a>
           <a class="menu__item" href="{{ url_for('register') }}" role="menuitem">
             <i data-lucide="user-plus"></i><span>Create account</span>
           </a>

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}All Applications · JobTrack{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="page-intro">
+  <h1>All Applications</h1>
+  <p>{{ total }} application{{ '' if total == 1 else 's' }} in total.</p>
+</section>
+
+<section class="recent">
+  <div class="section-heading">
+    <h2>Applications</h2>
+    <a class="link" href="{{ url_for('dashboard') }}">Back to dashboard</a>
+  </div>
+  {% include "_applications_table.html" %}
+</section>
+{% endblock %}
