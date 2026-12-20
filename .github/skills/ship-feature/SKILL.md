@@ -22,6 +22,8 @@ git log origin/main..HEAD --oneline
 Read the spec for the current feature in `.github/specs/`
 (match the `feature/<slug>` branch name to `NN-<slug>.md`).
 
+Update the readme.md and .github/copilot-instructions.md if its not updated.
+
 ## Step 2 — Generate commit message
 Generate a Conventional Commit message:
 - feat: new feature
