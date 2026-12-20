@@ -8,7 +8,8 @@ Keep tabs on the companies you've applied to, the roles you're pursuing, applica
 
 - **Dashboard** – your job search overview at a glance
 - **Total Applications** – how many applications you're tracking
-- **Recent Applications** – your latest applications in a clean table
+- **Recent Applications** – your latest 5 applications in a clean table
+- **All Applications** – full list at `/applications` ("View all" on the dashboard)
 - **Application Status** – Applied, Screening, Interview or Rejected
 - **Per-user data** – every application belongs to a user (SQLite-backed)
 - **Registration** – create an account at `/register` (hashed passwords, session login)
@@ -28,12 +29,14 @@ Keep tabs on the companies you've applied to, the roles you're pursuing, applica
 
 ```
 JobTracking/
-├── app.py                  # Flask app, dashboard and registration routes
+├── app.py                  # Flask app and routes (dashboard, applications, auth)
 ├── database/
 │   └── db.py               # Connection, schema, seed data, queries
 ├── templates/
-│   ├── base.html           # Shared layout (brand, profile avatar)
+│   ├── base.html           # Shared layout (brand, profile menu)
 │   ├── dashboard.html      # Total applications and recent table
+│   ├── applications.html   # Full applications list
+│   ├── _applications_table.html  # Table shared by dashboard and list
 │   ├── login.html          # Sign-in form
 │   └── register.html       # Registration form
 └── static/
@@ -51,7 +54,7 @@ JobTracking/
 - **users** – `id`, `name`, `email` (unique), `password_hash`, `created_at`
 - **applications** – `id`, `user_id`, `company`, `role`, `applied_date`, `status`, `created_at`
 
-A demo user (`demo@jobtrack.com`) is seeded with sample applications until login is added.
+A demo user (`demo@jobtrack.com` / `demo1234`) is seeded with sample applications. Visitors who aren't logged in see the demo user's data.
 
 ## Getting Started
 
