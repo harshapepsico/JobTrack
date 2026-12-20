@@ -81,6 +81,8 @@ main.content {
 
 .table__company { font-weight: 600; color: #182235; }
 .table__muted { color: var(--text-secondary); }
+.table th.table__actions,
+.table td.table__actions { width: 56px; padding-left: 8px; padding-right: 16px; text-align: right; }
 
 .badge {
   display: inline-block;

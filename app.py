@@ -1,8 +1,20 @@
 import os
 import sqlite3
+import uuid
 from datetime import date, datetime
 
-from flask import Flask, redirect, render_template, request, session, url_for
+from flask import (
+    Flask,
+    abort,
+    redirect,
+    render_template,
+    request,
+    send_from_directory,
+    session,
+    url_for,
+)
+from werkzeug.exceptions import RequestEntityTooLarge
+from werkzeug.utils import secure_filename
 
 from database.db import (
     DEMO_EMAIL,
@@ -11,6 +23,7 @@ from database.db import (
     create_application,
     create_user,
     get_all_applications,
+    get_application,
     get_recent_applications,
     get_total_applications,
     get_user_by_email,
@@ -22,6 +35,11 @@ from database.db import (
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-me")
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
+UPLOAD_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "uploads")
+ALLOWED_RESUME_EXTENSIONS = {".pdf", ".doc", ".docx"}
+MAX_RESUME_BYTES = 5 * 1024 * 1024
+app.config["MAX_CONTENT_LENGTH"] = MAX_RESUME_BYTES + 1024 * 1024
 
 init_db()
 seed_db()
@@ -40,6 +58,7 @@ def format_date(iso_date):
 def shape_applications(rows):
     return [
         {
+            "id": row["id"],
             "company": row["company"],
             "role": row["role"],
             "date": format_date(row["applied_date"]),
@@ -80,8 +99,12 @@ def analytics():
     return render_template("analytics.html")
 
 
-def validate_application(company, role, applied_date, status):
+def validate_application(company, role, applied_date, status, salary="", location=""):
     errors = {}
+    if len(salary) > 50:
+        errors["salary"] = "Salary must be 50 characters or fewer."
+    if len(location) > 100:
+        errors["location"] = "Location must be 100 characters or fewer."
     if not company:
         errors["company"] = "Company is required."
     elif len(company) > 100:
@@ -101,34 +124,126 @@ def validate_application(company, role, applied_date, status):
     return errors
 
 
+def render_add_form(form, errors, status_code=200):
+    return render_template(
+        "add_application.html",
+        form=form,
+        errors=errors,
+        statuses=STATUSES,
+        today=date.today().isoformat(),
+        max_resume_mb=MAX_RESUME_BYTES // (1024 * 1024),
+    ), status_code
+
+
 @app.route("/applications/new", methods=["GET", "POST"])
 def add_application():
     user_id = session.get("user_id")
     if not user_id:
         return redirect(url_for("login"))
 
-    today = date.today().isoformat()
-    form = {"company": "", "role": "", "applied_date": today, "status": STATUSES[0]}
     if request.method == "GET":
-        return render_template(
-            "add_application.html", form=form, errors={}, statuses=STATUSES, today=today
-        )
+        form = {
+            "company": "",
+            "role": "",
+            "applied_date": date.today().isoformat(),
+            "status": STATUSES[0],
+            "salary": "",
+            "location": "",
+        }
+        return render_add_form(form, {})
 
     form = {
         "company": request.form.get("company", "").strip(),
         "role": request.form.get("role", "").strip(),
         "applied_date": request.form.get("applied_date", "").strip(),
         "status": request.form.get("status", ""),
+        "salary": request.form.get("salary", "").strip(),
+        "location": request.form.get("location", "").strip(),
     }
     errors = validate_application(**form)
-    if errors:
-        return render_template(
-            "add_application.html", form=form, errors=errors, statuses=STATUSES, today=today
-        ), 400
 
-    create_application(user_id, **form)
+    resume = request.files.get("resume")
+    resume_filename = None
+    if resume and resume.filename:
+        resume_filename = secure_filename(resume.filename)
+        extension = os.path.splitext(resume_filename)[1].lower()
+        if extension not in ALLOWED_RESUME_EXTENSIONS:
+            errors["resume"] = "Resume must be a PDF, DOC or DOCX file."
+        else:
+            resume.stream.seek(0, os.SEEK_END)
+            size = resume.stream.tell()
+            resume.stream.seek(0)
+            if size > MAX_RESUME_BYTES:
+                errors["resume"] = (
+                    f"Resume must be {MAX_RESUME_BYTES // (1024 * 1024)} MB or smaller."
+                )
+    if errors:
+        return render_add_form(form, errors, 400)
+
+    resume_path = None
+    if resume_filename:
+        os.makedirs(UPLOAD_DIR, exist_ok=True)
+        resume_path = uuid.uuid4().hex + os.path.splitext(resume_filename)[1].lower()
+        resume.save(os.path.join(UPLOAD_DIR, resume_path))
+
+    try:
+        create_application(
+            user_id, **form, resume_filename=resume_filename, resume_path=resume_path
+        )
+    except Exception:
+        if resume_path:
+            os.remove(os.path.join(UPLOAD_DIR, resume_path))
+        raise
     return redirect(url_for("applications"))
 
+
+@app.errorhandler(RequestEntityTooLarge)
+def resume_too_large(_error):
+    if request.endpoint == "add_application":
+        # The oversized body can't be parsed, so the form comes back blank.
+        form = {
+            "company": "",
+            "role": "",
+            "applied_date": date.today().isoformat(),
+            "status": STATUSES[0],
+            "salary": "",
+            "location": "",
+        }
+        message = f"Resume must be {MAX_RESUME_BYTES // (1024 * 1024)} MB or smaller."
+        return render_add_form(form, {"resume": message}, 413)
+    return "File too large.", 413
+
+@app.route("/applications/<int:application_id>")
+def application_detail(application_id):
+    row = get_application(effective_user_id(), application_id)
+    if row is None:
+        abort(404)
+    return render_template(
+        "application_detail.html",
+        application={
+            "id": row["id"],
+            "company": row["company"],
+            "role": row["role"],
+            "date": format_date(row["applied_date"]),
+            "status": row["status"],
+            "salary": row["salary"],
+            "location": row["location"],
+            "resume_filename": row["resume_filename"],
+        },
+    )
+
+
+@app.route("/applications/<int:application_id>/resume")
+def application_resume(application_id):
+    row = get_application(effective_user_id(), application_id)
+    if row is None or not row["resume_path"]:
+        abort(404)
+    return send_from_directory(
+        UPLOAD_DIR,
+        row["resume_path"],
+        as_attachment=True,
+        download_name=row["resume_filename"],
+    )
 
 def validate_registration(name, email, password, confirm):
     errors = {}

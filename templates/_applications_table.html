@@ -6,6 +6,7 @@
         <th>Job Role</th>
         <th>Applied Date</th>
         <th>Status</th>
+        <th class="table__actions"><span class="sr-only">Actions</span></th>
       </tr>
     </thead>
     <tbody>
@@ -15,6 +16,19 @@
         <td>{{ app.role }}</td>
         <td class="table__muted">{{ app.date }}</td>
         <td><span class="badge badge--{{ app.status | lower }}">{{ app.status }}</span></td>
+        <td class="table__actions">
+          <button class="icon-btn" type="button" data-menu-toggle data-menu-floating
+                  aria-controls="row-menu-{{ app.id }}" aria-haspopup="menu" aria-expanded="false"
+                  aria-label="Actions for {{ app.company }}">
+            <i data-lucide="more-horizontal"></i>
+          </button>
+          <div class="menu menu--row" id="row-menu-{{ app.id }}" role="menu" hidden>
+            <a class="menu__item" role="menuitem" href="{{ url_for('application_detail', application_id=app.id) }}">
+              <i data-lucide="eye"></i>
+              <span>View more</span>
+            </a>
+          </div>
+        </td>
       </tr>
       {% endfor %}
     </tbody>

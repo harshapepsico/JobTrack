@@ -13,7 +13,7 @@
     <p>Record a job you've applied for.</p>
   </div>
 
-  <form class="form" method="post" action="{{ url_for('add_application') }}" novalidate>
+  <form class="form" method="post" action="{{ url_for('add_application') }}" enctype="multipart/form-data" novalidate>
     <div class="field">
       <label for="company">Company</label>
       <input id="company" name="company" type="text" maxlength="100" placeholder="Acme Inc."
@@ -43,6 +43,28 @@
         {% endfor %}
       </select>
       {% if errors.status %}<span class="field__error">{{ errors.status }}</span>{% endif %}
+    </div>
+
+    <div class="field">
+      <label for="salary">Salary <span class="field__optional">(optional)</span></label>
+      <input id="salary" name="salary" type="text" maxlength="50" placeholder="e.g. $120,000"
+             value="{{ form.salary }}" class="{{ 'is-invalid' if errors.salary }}">
+      {% if errors.salary %}<span class="field__error">{{ errors.salary }}</span>{% endif %}
+    </div>
+
+    <div class="field">
+      <label for="location">Location <span class="field__optional">(optional)</span></label>
+      <input id="location" name="location" type="text" maxlength="100" placeholder="e.g. Remote"
+             value="{{ form.location }}" class="{{ 'is-invalid' if errors.location }}">
+      {% if errors.location %}<span class="field__error">{{ errors.location }}</span>{% endif %}
+    </div>
+
+    <div class="field">
+      <label for="resume">Resume <span class="field__optional">(optional)</span></label>
+      <input id="resume" name="resume" type="file" accept=".pdf,.doc,.docx"
+             class="{{ 'is-invalid' if errors.resume }}">
+      <span class="field__hint">PDF, DOC or DOCX, up to {{ max_resume_mb }} MB</span>
+      {% if errors.resume %}<span class="field__error">{{ errors.resume }}</span>{% endif %}
     </div>
 
     <button class="btn" type="submit">Add application</button>
