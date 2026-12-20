@@ -1,0 +1,6 @@
+{% macro nav_link(endpoints, label, icon) %}
+{% set active = request.endpoint in endpoints %}
+<a class="nav__item{{ ' is-active' if active }}" href="{{ url_for(endpoints[0]) }}"{% if active %} aria-current="page"{% endif %}>
+  <i data-lucide="{{ icon }}"></i><span>{{ label }}</span>
+</a>
+{% endmacro %}

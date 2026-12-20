@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{% from "_nav.html" import nav_link %}
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -11,46 +12,63 @@
   {% block head %}{% endblock %}
 </head>
 <body>
-  <header class="header">
-    <div class="container header__inner">
-      <a class="brand" href="{{ url_for('dashboard') }}">
-        <span class="brand__mark"><i data-lucide="briefcase-business"></i></span>
-        <span class="brand__name">JobTrack</span>
-      </a>
-      <div class="profile">
-        <button class="avatar" type="button" aria-label="Profile" aria-haspopup="true"
-                aria-expanded="false" aria-controls="profile-menu" data-profile-toggle>
-          <i data-lucide="user"></i>
-        </button>
-        <div class="menu" id="profile-menu" role="menu" hidden>
+  {% block body %}
+  <div class="shell">
+    <aside class="sidebar">
+      {% include "_brand.html" %}
+      <nav class="nav" aria-label="Main">
+        {{ nav_link(['dashboard'], 'Dashboard', 'layout-dashboard') }}
+        {{ nav_link(['applications', 'add_application'], 'Applications', 'briefcase-business') }}
+        {{ nav_link(['analytics'], 'Analytics', 'bar-chart-3') }}
+      </nav>
+    </aside>
+
+    <div class="shell__main">
+      <div class="topbar">
+        <div class="dropdown">
           {% if current_user %}
-          <div class="menu__user">
-            <span class="menu__name">{{ current_user.name }}</span>
-            <span class="menu__email">{{ current_user.email }}</span>
+          <button class="avatar" type="button" aria-label="Profile" aria-haspopup="true"
+                  aria-expanded="false" aria-controls="profile-menu" data-menu-toggle>
+            <i data-lucide="user"></i>
+          </button>
+          <div class="menu" id="profile-menu" role="menu" hidden>
+            <div class="menu__user">
+              <span class="menu__name">{{ current_user.name }}</span>
+              <span class="menu__email">{{ current_user.email }}</span>
+            </div>
+            <form method="post" action="{{ url_for('logout') }}">
+              <button class="menu__item" type="submit" role="menuitem">
+                <i data-lucide="log-out"></i><span>Sign out</span>
+              </button>
+            </form>
           </div>
-          <form method="post" action="{{ url_for('logout') }}">
-            <button class="menu__item" type="submit" role="menuitem">
-              <i data-lucide="log-out"></i><span>Sign out</span>
-            </button>
-          </form>
           {% else %}
-          <a class="menu__item" href="{{ url_for('login') }}" role="menuitem">
-            <i data-lucide="log-in"></i><span>Sign in</span>
-          </a>
-          <a class="menu__item" href="{{ url_for('register') }}" role="menuitem">
-            <i data-lucide="user-plus"></i><span>Create account</span>
-          </a>
+          <button class="btn-primary" type="button" aria-haspopup="true"
+                  aria-expanded="false" aria-controls="get-started-menu" data-menu-toggle>
+            <span>Get started</span><i data-lucide="chevron-down"></i>
+          </button>
+          <div class="menu" id="get-started-menu" role="menu" hidden>
+            <a class="menu__item" href="{{ url_for('register') }}" role="menuitem">
+              <i data-lucide="user-plus"></i><span>Register</span>
+            </a>
+            <a class="menu__item" href="{{ url_for('login') }}" role="menuitem">
+              <i data-lucide="log-in"></i><span>Login</span>
+            </a>
+          </div>
           {% endif %}
         </div>
       </div>
+
+      <main class="content">
+        {% block content %}{% endblock %}
+      </main>
     </div>
-  </header>
+  </div>
+  {% endblock %}
 
-  <main class="container">
-    {% block content %}{% endblock %}
-  </main>
-
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@1.94.0/dist/umd/lucide.min.js"
+          integrity="sha384-79V7K2ABx1XIcmhJL1nqxIhJIS15boHtocvm5iUGC1xZ+f/rBP81SSy2YJm/k6OG"
+          crossorigin="anonymous"></script>
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>

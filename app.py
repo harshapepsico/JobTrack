@@ -21,6 +21,7 @@ from database.db import (
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-me")
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 init_db()
 seed_db()
@@ -71,6 +72,12 @@ def applications():
         total=get_total_applications(user_id),
         applications=shape_applications(get_all_applications(user_id)),
     )
+
+
+@app.route("/analytics")
+def analytics():
+    # Placeholder page; real analytics are planned for a later step.
+    return render_template("analytics.html")
 
 
 def validate_application(company, role, applied_date, status):
@@ -200,4 +207,4 @@ def logout():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=os.environ.get("FLASK_DEBUG", "1") == "1")
