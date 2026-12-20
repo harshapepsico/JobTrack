@@ -12,6 +12,8 @@ DB_PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "jobtrack.db"
 )
 
+STATUSES = ("Applied", "Screening", "Interview", "Rejected")
+
 SEED_APPLICATIONS = [
     ("Googlee", "Software Engineer", "2026-12-19", "Applied"),
     ("Microsoft", "Software Developer", "2026-12-17", "Interview"),
@@ -133,3 +135,14 @@ def get_all_applications(user_id):
             "WHERE user_id = ? ORDER BY applied_date DESC, id DESC",
             (user_id,),
         ).fetchall()
+
+
+def create_application(user_id, company, role, applied_date, status):
+    with closing(get_db()) as conn:
+        cursor = conn.execute(
+            "INSERT INTO applications (user_id, company, role, applied_date, status) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (user_id, company, role, applied_date, status),
+        )
+        conn.commit()
+        return cursor.lastrowid

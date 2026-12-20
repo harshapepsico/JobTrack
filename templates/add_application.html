@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Add application · JobTrack{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="auth card">
+  <div class="auth__intro">
+    <h1>Add application</h1>
+    <p>Record a job you've applied for.</p>
+  </div>
+
+  <form class="form" method="post" action="{{ url_for('add_application') }}" novalidate>
+    <div class="field">
+      <label for="company">Company</label>
+      <input id="company" name="company" type="text" maxlength="100" placeholder="Acme Inc."
+             value="{{ form.company }}" class="{{ 'is-invalid' if errors.company }}" required>
+      {% if errors.company %}<span class="field__error">{{ errors.company }}</span>{% endif %}
+    </div>
+
+    <div class="field">
+      <label for="role">Role</label>
+      <input id="role" name="role" type="text" maxlength="100" placeholder="Software Engineer"
+             value="{{ form.role }}" class="{{ 'is-invalid' if errors.role }}" required>
+      {% if errors.role %}<span class="field__error">{{ errors.role }}</span>{% endif %}
+    </div>
+
+    <div class="field">
+      <label for="applied_date">Applied date</label>
+      <input id="applied_date" name="applied_date" type="date" max="{{ today }}"
+             value="{{ form.applied_date }}" class="{{ 'is-invalid' if errors.applied_date }}" required>
+      {% if errors.applied_date %}<span class="field__error">{{ errors.applied_date }}</span>{% endif %}
+    </div>
+
+    <div class="field">
+      <label for="status">Status</label>
+      <select id="status" name="status" class="{{ 'is-invalid' if errors.status }}">
+        {% for s in statuses %}
+        <option value="{{ s }}" {{ 'selected' if form.status == s }}>{{ s }}</option>
+        {% endfor %}
+      </select>
+      {% if errors.status %}<span class="field__error">{{ errors.status }}</span>{% endif %}
+    </div>
+
+    <button class="btn" type="submit">Add application</button>
+  </form>
+
+  <p class="auth__footer"><a href="{{ url_for('applications') }}">Cancel</a></p>
+</section>
+{% endblock %}
