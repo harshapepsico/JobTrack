@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{# Sidebar-free layout for the login and register pages. #}
+{% block body %}
+<header class="bare-header">
+  {% include "_brand.html" %}
+</header>
+<main class="bare-main">
+  {% block content %}{% endblock %}
+</main>
+{% endblock %}

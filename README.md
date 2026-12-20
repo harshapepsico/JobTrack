@@ -15,6 +15,8 @@ Keep tabs on the companies you've applied to, the roles you're pursuing, applica
 - **Registration** – create an account at `/register` (hashed passwords, session login)
 - **Add Application** – logged-in users add applications at `/applications/new`
 - **Login / Logout** – sign in at `/login`; sign out via the profile menu (`POST /logout`)
+- **Sidebar layout** – left nav (Dashboard, Applications, Analytics); visitors see a "Get started" menu (Register / Login) top right
+- **Analytics** – placeholder "Coming soon" page at `/analytics`
 
 ## Tech Stack
 

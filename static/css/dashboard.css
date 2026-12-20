@@ -1,7 +1,4 @@
-main.container {
-  display: flex;
-  flex-direction: column;
-  gap: 36px;
+main.content {
   padding-top: 52px;
   padding-bottom: 56px;
 }
