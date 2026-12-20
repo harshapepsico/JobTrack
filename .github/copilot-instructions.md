@@ -1,6 +1,6 @@
 # Copilot Instructions — JobTrack
 
-JobTrack is a minimalistic Flask + SQLite job-application tracker (server-rendered Jinja2, vanilla CSS/JS). There is no build step, test suite or linter configured.
+JobTrack is a minimalistic Flask + SQLite job-application tracker (server-rendered Jinja2, vanilla CSS/JS). There is no build step or linter; tests are written per feature with pytest (see below).
 
 ## Run
 
@@ -33,3 +33,10 @@ Schema: `users(id, name, email UNIQUE, password_hash, created_at)` and `applicat
 - Auth: `GET/POST /register` and `GET/POST /login` validate input and store only `session["user_id"]` (secret key from `SECRET_KEY` env var; `session.clear()` first). `POST /logout` clears the session and redirects to `/login`. Login failures return one generic "Invalid email or password." (401). A context processor injects `current_user` into templates. The dashboard shows the logged-in user's data, falling back to the seeded demo user (`demo@jobtrack.com`, `DEMO_EMAIL` in `db.py`) for visitors.
 - Add application: `GET/POST /applications/new` (logged-in only, else redirect to `/login`) validates via `validate_application()` (400 on errors) and inserts with `create_application()` using the session `user_id`; allowed statuses are `STATUSES` in `db.py`.
 - Error colours live in `base.css` as `--error` / `--error-bg`; form styles are in `static/css/auth.css`.
+
+## Skills and agents
+
+- Skills: `.github/skills/<name>/SKILL.md` (folder name must not end in `.md`). Available: `create-spec`, `test-feature`, `code-review-feature`, `ship-feature`, `update-notes`, `seed-applications`, `jobtrack-ui-designer`.
+- Agents: `.github/agents/` — `JobTrack-test-writer`, `JobTrack-test-runner`, `JobTrack-security-reviewer`, `JobTrack-quality-reviewer`.
+- Specs are read from `.github/specs/<spec>.md`. Tests go in `tests/test_<spec>.py` with hyphens converted to underscores (e.g. `test_05_backend_connection.py`), use a temporary SQLite DB (never `jobtrack.db`), and run with `python -m pytest tests/test_<slug>.py -v` (needs `pytest`).
+- `/test-feature` writes tests from the spec, not the implementation, and never fixes code. `/code-review-feature` is read-only until the user approves the action plan. `/ship-feature` never commits on `main` and uses squash merge.

@@ -65,3 +65,20 @@ python app.py
 ```
 
 Then open <http://127.0.0.1:5000/>.
+
+## AI Workflow (Copilot CLI)
+
+Project skills live in `.github/skills/<name>/SKILL.md` and custom agents in `.github/agents/`.
+
+| Command                          | What it does                                                        |
+| -------------------------------- | ------------------------------------------------------------------- |
+| `/create-spec`                   | Write a feature spec in `.github/specs/`                            |
+| `/test-feature <spec>`           | Test-writer agent writes `tests/test_<spec>.py` (underscores), then test-runner runs it |
+| `/code-review-feature <spec>`    | Security and quality reviewer agents run in parallel, then a combined report |
+| `/ship-feature`                  | Commit, push, open and squash-merge the PR, clean up branches       |
+| `/update-notes`                  | Add an entry to `notes.txt`                                         |
+| `/seed-applications`             | Seed dummy applications for a user                                  |
+
+Agents: `JobTrack-test-writer`, `JobTrack-test-runner`, `JobTrack-security-reviewer`, `JobTrack-quality-reviewer`.
+
+Testing needs `pip install pytest`.
