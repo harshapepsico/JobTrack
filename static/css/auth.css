@@ -50,6 +50,24 @@
 
 .field__error { font-size: 12px; line-height: 18px; color: var(--error); }
 
+.field__optional { font-weight: 400; color: var(--text-secondary); }
+
+.field__hint { font-size: 12px; line-height: 18px; color: var(--text-secondary); }
+
+.field input[type="file"] { height: auto; padding: 8px 12px; }
+
+.field input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 4px 12px;
+  font: inherit;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
 .btn {
   height: 40px;
   margin-top: 8px;

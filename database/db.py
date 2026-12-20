@@ -15,11 +15,11 @@ DB_PATH = os.path.join(
 STATUSES = ("Applied", "Screening", "Interview", "Rejected")
 
 SEED_APPLICATIONS = [
-    ("Googlee", "Software Engineer", "2026-12-19", "Applied"),
-    ("Microsoft", "Software Developer", "2026-12-17", "Interview"),
-    ("Amazon", "SDE I", "2026-12-15", "Rejected"),
-    ("Adobe", "Frontend Engineer", "2026-12-12", "Applied"),
-    ("Atlassian", "Backend Engineer", "2026-12-10", "Screening"),
+    ("Googlee", "Software Engineer", "2026-12-19", "Applied", "$150,000", "Bengaluru, India"),
+    ("Microsoft", "Software Developer", "2026-12-17", "Interview", "$140,000", "Hyderabad, India"),
+    ("Amazon", "SDE I", "2026-12-15", "Rejected", "$125,000", "Remote"),
+    ("Adobe", "Frontend Engineer", "2026-12-12", "Applied", "$130,000", "Noida, India"),
+    ("Atlassian", "Backend Engineer", "2026-12-10", "Screening", "$135,000", "Remote"),
 ]
 
 
@@ -53,10 +53,20 @@ def init_db():
                 applied_date TEXT NOT NULL,
                 status       TEXT NOT NULL DEFAULT 'Applied'
                              CHECK (status IN ('Applied','Screening','Interview','Rejected')),
-                created_at   TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                created_at   TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                salary          TEXT,
+                location        TEXT,
+                resume_filename TEXT,
+                resume_path     TEXT
             )
             """
         )
+        existing = {
+            row["name"] for row in conn.execute("PRAGMA table_info(applications)")
+        }
+        for column in ("salary", "location", "resume_filename", "resume_path"):
+            if column not in existing:
+                conn.execute(f"ALTER TABLE applications ADD COLUMN {column} TEXT")
         conn.commit()
 
 
@@ -70,8 +80,9 @@ def seed_db():
         )
         user_id = cursor.lastrowid
         conn.executemany(
-            "INSERT INTO applications (user_id, company, role, applied_date, status) "
-            "VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO applications "
+            "(user_id, company, role, applied_date, status, salary, location) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
             [(user_id, *row) for row in SEED_APPLICATIONS],
         )
         conn.commit()
@@ -137,12 +148,43 @@ def get_all_applications(user_id):
         ).fetchall()
 
 
-def create_application(user_id, company, role, applied_date, status):
+def get_application(user_id, application_id):
+    with closing(get_db()) as conn:
+        return conn.execute(
+            "SELECT id, company, role, applied_date, status, salary, location, "
+            "resume_filename, resume_path FROM applications "
+            "WHERE id = ? AND user_id = ?",
+            (application_id, user_id),
+        ).fetchone()
+
+
+def create_application(
+    user_id,
+    company,
+    role,
+    applied_date,
+    status,
+    salary=None,
+    location=None,
+    resume_filename=None,
+    resume_path=None,
+):
     with closing(get_db()) as conn:
         cursor = conn.execute(
-            "INSERT INTO applications (user_id, company, role, applied_date, status) "
-            "VALUES (?, ?, ?, ?, ?)",
-            (user_id, company, role, applied_date, status),
+            "INSERT INTO applications (user_id, company, role, applied_date, status, "
+            "salary, location, resume_filename, resume_path) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                user_id,
+                company,
+                role,
+                applied_date,
+                status,
+                salary or None,
+                location or None,
+                resume_filename or None,
+                resume_path or None,
+            ),
         )
         conn.commit()
         return cursor.lastrowid

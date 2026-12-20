@@ -12,6 +12,12 @@ lucide.createIcons();
     const menu = menuFor(toggle);
     if (!menu) return;
     menu.hidden = !open;
+    if (open && toggle.hasAttribute("data-menu-floating")) {
+      // Fixed positioning keeps the menu from being clipped by the scrolling table wrapper.
+      const rect = toggle.getBoundingClientRect();
+      menu.style.top = rect.bottom + 4 + "px";
+      menu.style.left = Math.max(8, rect.right - menu.offsetWidth) + "px";
+    }
     toggle.setAttribute("aria-expanded", String(open));
   }
 
@@ -37,6 +43,14 @@ lucide.createIcons();
       if (!menuFor(t).contains(e.target)) setOpen(t, false);
     });
   });
+
+  function closeFloating() {
+    openToggles().forEach(function (t) {
+      if (t.hasAttribute("data-menu-floating")) setOpen(t, false);
+    });
+  }
+  window.addEventListener("scroll", closeFloating, true);
+  window.addEventListener("resize", closeFloating);
 
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;

@@ -17,6 +17,7 @@ Keep tabs on the companies you've applied to, the roles you're pursuing, applica
 - **Login / Logout** – sign in at `/login`; sign out via the profile menu (`POST /logout`)
 - **Sidebar layout** – left nav (Dashboard, Applications, Analytics); visitors see a "Get started" menu (Register / Login) top right
 - **Analytics** – placeholder "Coming soon" page at `/analytics`
+- **Application details** – a three-dot menu on each row opens "View more" (`/applications/<id>`) showing salary, location and an optional resume (PDF/DOC/DOCX, max 5 MB, stored in `uploads/`, downloadable at `/applications/<id>/resume`)
 
 ## Tech Stack
 
@@ -39,23 +40,29 @@ JobTracking/
 │   ├── dashboard.html      # Total applications and recent table
 │   ├── applications.html   # Full applications list
 │   ├── _applications_table.html  # Table shared by dashboard and list
-│   ├── add_application.html  # Add-application form
+│   ├── add_application.html  # Add-application form (with optional salary, location, resume)
+│   ├── application_detail.html  # "View more" details page
 │   ├── login.html          # Sign-in form
 │   └── register.html       # Registration form
 └── static/
     ├── css/
     │   ├── base.css        # Design tokens and layout
     │   ├── dashboard.css   # Table and status badges
+    │   ├── application_detail.css  # Details page styles
     │   └── auth.css        # Auth form styles
-    └── js/app.js           # Initializes Lucide icons
+    └── js/app.js           # Lucide icons and dropdown/row menus
 ```
+
+Uploaded resumes are saved to `uploads/` (git-ignored, created on first upload).
 
 ## Database
 
 `jobtrack.db` is created and seeded automatically on first run.
 
 - **users** – `id`, `name`, `email` (unique), `password_hash`, `created_at`
-- **applications** – `id`, `user_id`, `company`, `role`, `applied_date`, `status`, `created_at`
+- **applications** – `id`, `user_id`, `company`, `role`, `applied_date`, `status`, `created_at`, plus optional `salary`, `location`, `resume_filename`, `resume_path`
+
+Existing databases are migrated automatically on startup: missing columns are added and existing rows are kept.
 
 A demo user (`demo@jobtrack.com` / `demo1234`) is seeded with sample applications. Visitors who aren't logged in see the demo user's data.
 
