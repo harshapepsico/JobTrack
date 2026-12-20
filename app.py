@@ -1,12 +1,14 @@
 import os
 import sqlite3
-from datetime import datetime
+from datetime import date, datetime
 
 from flask import Flask, redirect, render_template, request, session, url_for
 
 from database.db import (
     DEMO_EMAIL,
+    STATUSES,
     authenticate_user,
+    create_application,
     create_user,
     get_all_applications,
     get_recent_applications,
@@ -69,6 +71,56 @@ def applications():
         total=get_total_applications(user_id),
         applications=shape_applications(get_all_applications(user_id)),
     )
+
+
+def validate_application(company, role, applied_date, status):
+    errors = {}
+    if not company:
+        errors["company"] = "Company is required."
+    elif len(company) > 100:
+        errors["company"] = "Company must be 100 characters or fewer."
+    if not role:
+        errors["role"] = "Role is required."
+    elif len(role) > 100:
+        errors["role"] = "Role must be 100 characters or fewer."
+    try:
+        parsed = datetime.strptime(applied_date, "%Y-%m-%d").date()
+        if parsed > date.today():
+            errors["applied_date"] = "Applied date cannot be in the future."
+    except ValueError:
+        errors["applied_date"] = "Enter a valid date."
+    if status not in STATUSES:
+        errors["status"] = "Choose a valid status."
+    return errors
+
+
+@app.route("/applications/new", methods=["GET", "POST"])
+def add_application():
+    user_id = session.get("user_id")
+    if not user_id:
+        return redirect(url_for("login"))
+
+    today = date.today().isoformat()
+    form = {"company": "", "role": "", "applied_date": today, "status": STATUSES[0]}
+    if request.method == "GET":
+        return render_template(
+            "add_application.html", form=form, errors={}, statuses=STATUSES, today=today
+        )
+
+    form = {
+        "company": request.form.get("company", "").strip(),
+        "role": request.form.get("role", "").strip(),
+        "applied_date": request.form.get("applied_date", "").strip(),
+        "status": request.form.get("status", ""),
+    }
+    errors = validate_application(**form)
+    if errors:
+        return render_template(
+            "add_application.html", form=form, errors=errors, statuses=STATUSES, today=today
+        ), 400
+
+    create_application(user_id, **form)
+    return redirect(url_for("applications"))
 
 
 def validate_registration(name, email, password, confirm):

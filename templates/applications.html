@@ -15,7 +15,10 @@
 <section class="recent">
   <div class="section-heading">
     <h2>Applications</h2>
-    <a class="link" href="{{ url_for('dashboard') }}">Back to dashboard</a>
+    <span>
+      {% if current_user %}<a class="link" href="{{ url_for('add_application') }}">+ Add application</a> &nbsp;·&nbsp; {% endif %}
+      <a class="link" href="{{ url_for('dashboard') }}">Back to dashboard</a>
+    </span>
   </div>
   {% include "_applications_table.html" %}
 </section>
