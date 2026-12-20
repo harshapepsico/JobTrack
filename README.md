@@ -15,7 +15,6 @@ Keep tabs on the companies you've applied to, the roles you're pursuing, applica
 - **Registration** – create an account at `/register` (hashed passwords, session login)
 - **Add Application** – logged-in users add applications at `/applications/new`
 - **Login / Logout** – sign in at `/login`; sign out via the profile menu (`POST /logout`)
-- **Add Application** – modal form *(coming soon)*
 
 ## Tech Stack
 
@@ -38,6 +37,7 @@ JobTracking/
 │   ├── dashboard.html      # Total applications and recent table
 │   ├── applications.html   # Full applications list
 │   ├── _applications_table.html  # Table shared by dashboard and list
+│   ├── add_application.html  # Add-application form
 │   ├── login.html          # Sign-in form
 │   └── register.html       # Registration form
 └── static/
